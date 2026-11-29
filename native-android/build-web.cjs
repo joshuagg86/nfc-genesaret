@@ -14,7 +14,7 @@ const admin=path.join(dest,'admin.html');let html=fs.readFileSync(admin,'utf8');
 if(release){
  s=fs.readFileSync(path.join(root,'config.js'),'utf8');
  if(!s.includes(old)||!s.includes("const firebaseConfig = genesaretLocalTest"))throw Error('Configuración original inesperada');
- s=s.replace(old,"const genesaretTraining = sessionStorage.getItem('gene.native.environment') !== 'production';");
+ s=s.replace(old,"const genesaretTraining = sessionStorage.getItem('gene.native.environment') === 'training';");
  s=s.replace("if (!genesaretLocalTest && !genesaretTraining) db.enablePersistence()","if (false) db.enablePersistence()");
  s=s.replace("if (!genesaretLocalTest && !genesaretTraining && 'serviceWorker' in navigator)","if (false && 'serviceWorker' in navigator)");
  s=s.replace("if(login){const a=document.createElement('a');","if(login){const a=document.createElement('a');a.addEventListener('click',e=>{e.preventDefault();window.GeneSwitchEnvironment();});");
@@ -30,7 +30,7 @@ if(release){
 }
 fs.writeFileSync(p,s);
 fs.writeFileSync(admin,html);
-console.log(release?'Paquete Android comercial: inicia en capacitación y permite cambiar a producción con confirmación.':'Paquete Android local: solo capacitación.');
+console.log(release?'Paquete Android comercial: inicia en producción y permite activar capacitación con confirmación.':'Paquete Android local: solo capacitación.');
 fs.copyFileSync(path.join(__dirname,'gene-native-nfc.js'),path.join(dest,'gene-native-nfc.js'));
 for(const name of ['admin.html','vendedor.html']){
  const file=path.join(dest,name);

@@ -1447,6 +1447,20 @@ function filtrarCuentas() {
 }
 
 // --- MODALES ---
+function irACrearUsuarioPrueba() {
+    if (window.GenesaretTraining) return abrirModalCrearUsuario();
+    if (typeof window.GeneSwitchEnvironment === 'function') return window.GeneSwitchEnvironment();
+    if (confirm('Para crear usuarios de prueba, entra al entorno de capacitación e inicia sesión como administrador de prueba. ¿Continuar?')) location.href = 'https://genesaret-capacitacion.web.app/';
+}
+document.addEventListener('DOMContentLoaded', () => {
+    if (!window.GenesaretTraining) return;
+    const normal = document.getElementById('crearUsuarioButton');
+    if (normal) normal.style.display = 'none';
+    const title = document.getElementById('crearUsuarioTitle');
+    if (title) title.textContent = 'Crear usuario de prueba';
+    const email = document.getElementById('newUserEmail');
+    if (email) email.placeholder = 'usuario@prueba.com';
+});
 function abrirModalCrearUsuario() {
     document.getElementById('modalCrearUsuario').classList.add('active');
     document.getElementById('newUserName').focus();
@@ -1470,6 +1484,8 @@ function crearCuenta() {
     if (!name || !email || !password) return showError('Completa todos los campos');
     if (password.length < 6) return showError('La contraseña debe tener al menos 6 caracteres');
 
+    if (!['admin','vendedor','cocina','tv','autoservicio'].includes(role)) return showError('Rol inválido');
+    if (window.GenesaretTraining && firebase.app().options.projectId !== 'genesaret-capacitacion') return showError('Entorno de prueba incorrecto');
     // Usamos la app secundaria para no desloguear al Admin
     const secondaryApp = firebase.initializeApp(firebase.app().options, 'Secondary');
     if(window.GenesaretLocalTest) secondaryApp.auth().useEmulator('http://127.0.0.1:9099');
